@@ -1,0 +1,37 @@
+name: CI
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify application
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 24
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Check server syntax
+        working-directory: server
+        run: node --check server.mjs
+
+      - name: Check browser code syntax
+        working-directory: server
+        run: |
+          node --check public/app.js
+          node --check public/catalog.js
+
+      - name: Run integration tests
+        working-directory: server
+        run: npm test
