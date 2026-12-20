@@ -228,6 +228,20 @@ function checkout(mode){
   updatePaymentInfo(document.querySelector('[data-payment-select]'));
 }
 function status(order){return `<span class="badge ${order.state}">${states[order.state]}</span>`;}
+function customerTrackingInfo(order){
+  const messages={
+    pending:'استلمنا طلبك، والصيدلية تراجعه الآن.',
+    ready:'تم تجهيز طلبك، وسيتم تعيين مندوب التوصيل.',
+    assigned:'تم تعيين مندوب لتوصيل طلبك.',
+    delivering:'طلبك في الطريق إليك.',
+    delivered:'تم تسليم طلبك بنجاح. شكرًا لثقتك بنا.',
+    cancelled:'تم إلغاء هذا الطلب. تواصل مع الصيدلية عند الحاجة إلى المساعدة.'
+  };
+  if(order.state==='cancelled')return `<div class="customer-tracking cancelled"><strong>حالة الطلب: ملغي</strong><p>${messages.cancelled}</p></div>`;
+  const steps=['استلام الطلب','التجهيز','التوصيل','تم التسليم'];
+  const current={pending:0,ready:1,assigned:2,delivering:2,delivered:3}[order.state]??0;
+  return `<div class="customer-tracking"><p>${messages[order.state]||'يمكنك متابعة تحديثات طلبك من هنا.'}</p><ol class="tracking-steps" aria-label="مراحل الطلب">${steps.map((label,index)=>`<li class="${index<current?'done':index===current?'current':''}"><span>${index<current?'✓':index+1}</span><small>${label}</small></li>`).join('')}</ol></div>`;
+}
 function orderCard(o){
   const management=user.role==='admin'&&canManage('orders.manage'), driver=user.role==='agent'&&accessConfig.agent_can_delivery_update!==false;
   const latestPayment=(o.payments||[])[0];
@@ -249,20 +263,30 @@ function orderCard(o){
     ${o.items.length&&!driver?`<p>${o.items.map(i=>esc(i.name)+' × '+i.quantity).join('، ')}</p>`:''}
     <p>${o.kind==='request'&&o.state==='pending'?'السعر بعد المراجعة':`<strong>${money(o.total)}</strong>`}${o.agent?' · '+esc(o.agent):''}</p>
     <p>طريقة الدفع: ${esc(latestPayment?.method||o.payment_method_name||'—')} · ${paymentLabel}</p>${paymentDetails?`<p>${paymentDetails}</p>`:''}</div>
-    <div class="timeline" aria-label="سجل الحالات">${o.events.map(e=>`<span>${states[e.state]}</span>`).join('')}</div>
+    ${user.role==='customer'?customerTrackingInfo(o):`<div class="timeline" aria-label="سجل الحالات">${o.events.map(e=>`<span>${states[e.state]}</span>`).join('')}</div>`}
     ${actions?`<div class="order-actions">${actions}</div>`:''}</article>`;
 }
 function workspace(){
   if(!user) return;
   const boss=user.role==='admin';
-  const title=boss?'لوحة الإدارة':user.role==='agent'?'طلبات التوصيل':'طلباتي';
+  const title=boss?'لوحة الإدارة':user.role==='agent'?'طلبات التوصيل':'متابعة طلباتي';
   const allTabs=[['operations','مراقبة العمليات'],['orders','الطلبات'],['delivery','التوصيل'],['inventory','الأصناف والمخزون'],['categories','الأقسام'],['customers','العملاء'],['pharmacies','الصيدليات'],['agents','المندوبون'],['payments','الدفعات'],['payment-methods','طرق الدفع'],['accounting','المحاسبة'],['notifications','الإشعارات'],['notification-settings','إعدادات التنبيه'],['ui-settings','شكل الواجهة'],['ui-builder','منشئ الواجهات والمربعات'],['service-settings','الخدمات المتاحة'],['permissions','الموظفون والصلاحيات']];
   const tabs=allTabs.filter(([key])=>canSeeTab(key));
   let body='';
   if(!boss||tab==='orders'){
-    const visible=orders.filter(o=>orderFilter==='all'?(!boss?true:['pending','ready'].includes(o.state)):o.state===orderFilter);
-    body=`<div class="chips status-filter">${[['all','كل الحالات'],...Object.entries(states)].map(([key,label])=>button(label,'status',`chip${key===orderFilter?' on':''}`,`data-id="${key}"`)).join('')}</div>
-    <div class="orders">${visible.length?visible.map(orderCard).join(''):'<div class="empty">لا توجد طلبات في هذه القائمة.</div>'}</div>`;
+    const customer=user.role==='customer';
+    const visible=orders.filter(o=>{
+      if(customer){
+        if(orderFilter==='active')return ['pending','ready','assigned','delivering'].includes(o.state);
+        if(orderFilter==='completed')return ['delivered','cancelled'].includes(o.state);
+        return true;
+      }
+      return orderFilter==='all'?(!boss?true:['pending','ready'].includes(o.state)):o.state===orderFilter;
+    });
+    const filters=customer?[['all','كل الطلبات'],['active','قيد التنفيذ'],['completed','منتهية']]:[['all','كل الحالات'],...Object.entries(states)];
+    body=`${customer?`<div class="customer-orders-intro"><p>كل طلباتك وحالتها في مكان واحد.</p>${button('تحديث الحالة','refresh-orders','btn line')}</div>`:''}
+    <div class="chips status-filter">${filters.map(([key,label])=>button(label,'status',`chip${key===orderFilter?' on':''}`,`data-id="${key}"`)).join('')}</div>
+    <div class="orders">${visible.length?visible.map(orderCard).join(''):'<div class="empty">${customer?'لا توجد طلبات هنا حتى الآن. اختر منتجاتك من المتجر لإرسال أول طلب.':'لا توجد طلبات في هذه القائمة.'}</div>'}</div>`;
   } else if(tab==='operations'){
     const pending=orders.filter(o=>['pending','ready'].includes(o.state));
     const adminBlocks=(uiConfig.ui_blocks||[]).filter(b=>b.surface==='admin'&&b.visible);
@@ -523,6 +547,7 @@ document.addEventListener('click',async event=>{
       case 'tab': tab=key;return await go('workspace');
       case 'assistant': return openAssistant();
       case 'refresh-monitor': return await go('workspace');
+      case 'refresh-orders': await go('orders');notify('تم تحديث حالات طلباتك.');return;
       case 'new-pharmacy': return editPharmacy(null);
       case 'pharmacy-edit': return editPharmacy(id);
       case 'import-products': return importProductsModal();
