@@ -69,7 +69,7 @@ function home(){
     <p>${esc(subtitle)}</p>
     ${serviceConfig.feature_catalog!=='0'?`<form id="search-form" class="search">${icon('search')}<input id="search-input" aria-label="ابحث باسم الدواء" autocomplete="off" placeholder="اكتب اسم الدواء أو المادة الفعالة…" value="${esc(query)}"><button class="btn" type="submit">بحث</button></form><div id="search-suggestions" class="suggestions"></div>`:''}
     </div></section>
-    <details class="service-group"><summary>خدمات الصيدلية <span>${services.length} خدمات</span></summary><div class="service-grid">${services.map(([symbol,content,act])=>button(`<span class="quick-icon">${symbol}</span><span>${content}</span><span class="end">${icon('next')}</span>`,act,'quick service-card')).join('')}</div></details>
+    <details class="service-group" open><summary>طرق الطلب <span>اختر الطريقة الأنسب لك · ${services.length} خيارات</span></summary><div class="service-grid">${services.map(([symbol,content,act])=>button(`<span class="quick-icon">${symbol}</span><span>${content}</span><span class="end">${icon('next')}</span>`,act,'quick service-card')).join('')}</div></details>
     ${serviceConfig.feature_catalog!=='0'?`<section id="catalog" aria-labelledby="catalog-title"><div class="section-head"><h2 id="catalog-title">الأدوية والمستلزمات</h2>${button('عرض السلة','cart','btn soft')}</div>
     <div id="chips" class="chips"></div><div id="product-grid" class="grid" aria-live="polite"></div></section>`:''}`;
   renderProducts();
