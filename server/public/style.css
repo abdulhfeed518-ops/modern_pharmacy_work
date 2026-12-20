@@ -15,3 +15,18 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Segoe UI",Tah
 .cart-actions{display:grid;grid-template-columns:1.3fr 1fr;gap:9px;margin-top:12px}
 .cart-actions .btn{width:100%;min-height:46px;white-space:normal}
 @media(max-width:420px){.cart-actions{grid-template-columns:1fr}}
+
+/* Clear, customer-only order tracking */
+.customer-orders-intro{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;padding:12px 14px;background:#fff;border:1px solid var(--line);border-radius:13px}
+.customer-orders-intro p{color:var(--muted);font-weight:650}
+.customer-tracking{margin:12px 0;padding:12px;background:#f4f8f6;border:1px solid var(--line);border-radius:12px}
+.customer-tracking>p{font-weight:700;color:var(--ink);margin-bottom:10px}
+.tracking-steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:0;padding:0;list-style:none}
+.tracking-steps li{display:grid;justify-items:center;gap:5px;text-align:center;color:var(--muted);font-size:.76rem}
+.tracking-steps li>span{display:grid;place-items:center;width:27px;height:27px;border:1px solid var(--line);border-radius:50%;background:#fff;font-weight:800}
+.tracking-steps li.done>span,.tracking-steps li.current>span{background:var(--green);border-color:var(--green);color:#fff}
+.tracking-steps li.current small{color:var(--green);font-weight:800}
+.customer-tracking.cancelled{background:#fff5f3;border-color:#ecd0ca}
+.customer-tracking.cancelled strong{display:block;color:#9b3c32;margin-bottom:4px}
+.customer-tracking.cancelled p{color:#75443d}
+@media(max-width:440px){.customer-orders-intro{align-items:flex-start;flex-direction:column}.customer-orders-intro .btn{width:100%}.tracking-steps li{font-size:.68rem}.tracking-steps li>span{width:24px;height:24px}}
