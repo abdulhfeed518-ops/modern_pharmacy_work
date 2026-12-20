@@ -53,7 +53,7 @@ function shell(){
   $('assistant-launcher').style.display=user&&user.role==='customer'&&user.account_type==='customer'&&serviceConfig.feature_ai!=='0'?'':'none';
   const pharmacyUser=user?.account_type==='pharmacy',catalogView=!user || (user.role==='customer'&&!pharmacyUser);
   const shoppingView=catalogView||pharmacyUser;
-  const nav=catalogView?[['catalog','الأصناف'],...(user?[['orders','طلباتي']]:[])]:pharmacyUser?[...(serviceConfig.feature_wholesale==='0'?[]:[['wholesale','طلبات الجملة']]),['orders','طلباتي']]:[['workspace',user.role==='admin'?'لوحة الإدارة':'طلبات التوصيل']];
+  const nav=catalogView?[['catalog','الأصناف'],...(user?[['orders','تتبع الطلب']]:[])]:pharmacyUser?[...(serviceConfig.feature_wholesale==='0'?[]:[['wholesale','طلبات الجملة']]),['orders','طلباتي']]:[['workspace',user.role==='admin'?'لوحة الإدارة':'طلبات التوصيل']];
   $('nav').innerHTML=nav.map(([act,label])=>button(label,act,page===act?'selected':'')).join('');
   const count=[...cart.values()].reduce((a,b)=>a+b,0);
   $('head-actions').innerHTML=button(icon('user')+`<span>${user?esc(user.name):'دخول'}</span>`,user?'account':'login','icon-button')
