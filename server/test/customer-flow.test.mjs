@@ -121,8 +121,9 @@ test('customer can browse, place an order, and see only their own orders', async
       items: [{ id: product.id, quantity: 1 }]
     })
   });
-  assert.equal(orderResponse.status, 201, await orderResponse.text());
-  const created = await orderResponse.json();
+  const createdText = await orderResponse.text();
+  assert.equal(orderResponse.status, 201, createdText);
+  const created = JSON.parse(createdText);
   assert.ok(Number.isInteger(created.id), 'The order should receive an integer ID');
 
   const ordersResponse = await fetch(`${baseUrl}/api/orders`, { headers: { cookie: customerCookie } });
