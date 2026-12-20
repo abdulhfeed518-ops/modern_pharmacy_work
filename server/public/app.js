@@ -286,7 +286,7 @@ function workspace(){
     const filters=customer?[['all','كل الطلبات'],['active','قيد التنفيذ'],['completed','منتهية']]:[['all','كل الحالات'],...Object.entries(states)];
     body=`${customer?`<div class="customer-orders-intro"><p>كل طلباتك وحالتها في مكان واحد.</p>${button('تحديث الحالة','refresh-orders','btn line')}</div>`:''}
     <div class="chips status-filter">${filters.map(([key,label])=>button(label,'status',`chip${key===orderFilter?' on':''}`,`data-id="${key}"`)).join('')}</div>
-    <div class="orders">${visible.length?visible.map(orderCard).join(''):'<div class="empty">${customer?'لا توجد طلبات هنا حتى الآن. اختر منتجاتك من المتجر لإرسال أول طلب.':'لا توجد طلبات في هذه القائمة.'}</div>'}</div>`;
+    <div class="orders">${visible.length?visible.map(orderCard).join(''):`<div class="empty">${customer?'لا توجد طلبات هنا حتى الآن. اختر منتجاتك من المتجر لإرسال أول طلب.':'لا توجد طلبات في هذه القائمة.'}</div>`}</div>`;
   } else if(tab==='operations'){
     const pending=orders.filter(o=>['pending','ready'].includes(o.state));
     const adminBlocks=(uiConfig.ui_blocks||[]).filter(b=>b.surface==='admin'&&b.visible);
