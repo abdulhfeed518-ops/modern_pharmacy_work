@@ -53,7 +53,7 @@ function shell(){
   $('assistant-launcher').style.display=user&&user.role==='customer'&&user.account_type==='customer'&&serviceConfig.feature_ai!=='0'?'':'none';
   const pharmacyUser=user?.account_type==='pharmacy',catalogView=!user || (user.role==='customer'&&!pharmacyUser);
   const shoppingView=catalogView||pharmacyUser;
-  const nav=catalogView?[['catalog','الأصناف'],...(user?[['orders','طلباتي']]:[])]:pharmacyUser?[...(serviceConfig.feature_wholesale==='0'?[]:[['wholesale','طلبات الجملة']]),['orders','طلباتي']]:[['workspace',user.role==='admin'?'لوحة الإدارة':'طلبات التوصيل']];
+  const nav=catalogView?[['catalog','الأصناف'],...(user?[['orders','تتبع الطلب']]:[])]:pharmacyUser?[...(serviceConfig.feature_wholesale==='0'?[]:[['wholesale','طلبات الجملة']]),['orders','طلباتي']]:[['workspace',user.role==='admin'?'لوحة الإدارة':'طلبات التوصيل']];
   $('nav').innerHTML=nav.map(([act,label])=>button(label,act,page===act?'selected':'')).join('');
   const count=[...cart.values()].reduce((a,b)=>a+b,0);
   $('head-actions').innerHTML=button(icon('user')+`<span>${user?esc(user.name):'دخول'}</span>`,user?'account':'login','icon-button')
@@ -199,9 +199,18 @@ function editProfile(){
 }
 function showCart(){
   const items=[...cart].map(([id,quantity])=>{const product=products.find(p=>p.id===id);return {...product,id,quantity,price:product?priceFor(product):0};});
-  modal('سلة الطلب',items.length?items.map(p=>`<div class="row cart-row"><div><strong>${esc(p.name||'منتج غير متاح')}</strong><br><small>${p.price===undefined?'غير متاح':money(p.price)}</small></div><div class="buttons">
-    ${button('−','minus','icon-button',`data-id="${p.id}" aria-label="إنقاص الكمية"`)} <span>${p.quantity}</span> ${button('+','add-cart','icon-button',`data-id="${p.id}" aria-label="زيادة الكمية"`)}
-    </div></div>`).join('')+`<div class="row buttons"><strong>الإجمالي ${money(items.reduce((a,p)=>a+(p.price||0)*p.quantity,0))}</strong>${button('متابعة الطلب',user?.account_type==='pharmacy'?'wholesale-checkout':'checkout')}</div>`:'<p class="empty">سلتك فارغة.</p>');
+  const total=items.reduce((sum,p)=>sum+(p.price||0)*p.quantity,0);
+  const itemCount=items.reduce((sum,p)=>sum+p.quantity,0);
+  const pharmacyUser=user?.account_type==='pharmacy';
+  const content=items.length
+    ? `<p class="muted">راجع المنتجات والكميات، ثم اضغط على إتمام الطلب للانتقال إلى بيانات التوصيل.</p>`
+      +items.map(p=>`<div class="row cart-row"><div><strong>${esc(p.name||'منتج غير متاح')}</strong><br><small>${p.price===undefined?'غير متاح':money(p.price)} للوحدة</small></div><div class="buttons">
+        ${button('−','minus','icon-button',`data-id="${p.id}" aria-label="إنقاص الكمية"`)} <span aria-label="الكمية">${p.quantity}</span> ${button('+','add-cart','icon-button',`data-id="${p.id}" aria-label="زيادة الكمية"`)}
+      </div></div>`).join('')
+      +`<div class="cart-total"><span>الإجمالي · ${itemCount} قطعة</span><strong>${money(total)}</strong></div>
+        <div class="cart-actions">${button(pharmacyUser?'إرسال طلب الجملة':'إتمام الطلب الآن','checkout','btn')}${button('مواصلة التسوق','close','btn line')}</div>`
+    :`<p class="empty">سلتك فارغة حالياً. اختر المنتجات التي تحتاجها من المتجر.</p>`;
+  modal('سلة المشتريات',content);
 }
 function checkout(mode){
   if(!user){login(false,()=>checkout(mode));return;}
@@ -474,7 +483,7 @@ async function adjust(id,delta,fromCart=false){
   const next=current+delta;
   if(next>0) cart.set(id,next); else cart.delete(id);
   shell();
-  if(fromCart) showCart(); else notify('أضيف '+p.name+' إلى السلة');
+  showCart();
 }
 document.addEventListener('click',async event=>{
   const b=event.target.closest('[data-act]');
