@@ -69,7 +69,19 @@ function home(){
     <p>${esc(subtitle)}</p>
     ${serviceConfig.feature_catalog!=='0'?`<form id="search-form" class="search">${icon('search')}<input id="search-input" aria-label="ابحث باسم الدواء" autocomplete="off" placeholder="اكتب اسم الدواء أو المادة الفعالة…" value="${esc(query)}"><button class="btn" type="submit">بحث</button></form><div id="search-suggestions" class="suggestions"></div>`:''}
     </div></section>
-    <details class="service-group"><summary>خدمات الصيدلية <span>${services.length} خدمات</span></summary><div class="service-grid">${services.map(([symbol,content,act])=>button(`<span class="quick-icon">${symbol}</span><span>${content}</span><span class="end">${icon('next')}</span>`,act,'quick service-card')).join('')}</div></details>
+    <section class="customer-shortcuts" aria-labelledby="order-methods-title">
+      <div class="home-section-heading"><div><span class="home-eyebrow">ابدأ طلبك بسهولة</span><h2 id="order-methods-title">اختر طريقة الطلب</h2></div><span class="home-hint">خدمات سريعة</span></div>
+      <div class="service-grid customer-service-grid">${services.map(([symbol,content,act])=>button(`<span class="quick-icon">${symbol}</span><span class="service-copy">${content}</span><span class="end">${icon('next')}</span>`,act,'quick service-card')).join('')}</div>
+    </section>
+    <section class="customer-main-links" aria-labelledby="main-links-title">
+      <div class="home-section-heading"><div><span class="home-eyebrow">كل ما تحتاجه في مكان واحد</span><h2 id="main-links-title">الخدمات الرئيسية</h2></div></div>
+      <div class="main-link-grid">
+        ${button(`<span class="main-link-icon">${icon('case')}</span><span><strong>الصيدليات</strong><small>دخول حساب الصيدلية</small></span><span class="end">${icon('next')}</span>`,'pharmacy-login','main-link-card')}
+        ${button(`<span class="main-link-icon">${icon('clock')}</span><span><strong>الطلبات</strong><small>تابع طلباتك وحالتها</small></span><span class="end">${icon('next')}</span>`,'orders','main-link-card')}
+        ${button(`<span class="main-link-icon">${icon('pill')}</span><span><strong>الأدوية</strong><small>تصفح وابحث عن الأدوية</small></span><span class="end">${icon('next')}</span>`,'catalog','main-link-card')}
+        ${button(`<span class="main-link-icon">${icon('file')}</span><span><strong>الوصفات</strong><small>أرسل وصفتك للصيدلية</small></span><span class="end">${icon('next')}</span>`,'prescription','main-link-card')}
+      </div>
+    </section>
     ${serviceConfig.feature_catalog!=='0'?`<section id="catalog" aria-labelledby="catalog-title"><div class="section-head"><h2 id="catalog-title">الأدوية والمستلزمات</h2>${button('عرض السلة','cart','btn soft')}</div>
     <div id="chips" class="chips"></div><div id="product-grid" class="grid" aria-live="polite"></div></section>`:''}`;
   renderProducts();

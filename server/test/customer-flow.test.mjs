@@ -69,6 +69,18 @@ after(async () => {
   if (dataDir) await rm(dataDir, { recursive: true, force: true });
 });
 
+async function demoLogin(role) {
+  const response = await fetch(`${baseUrl}/api/demo`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ role })
+  });
+  assert.equal(response.status, 200, await response.text());
+  const cookie = response.headers.get('set-cookie')?.split(';', 1)[0];
+  assert.ok(cookie?.startsWith('session='), `The ${role} demo session should be created`);
+  return cookie;
+}
+
 async function registerCustomer(name, email) {
   const response = await fetch(`${baseUrl}/api/register`, {
     method: 'POST',
@@ -136,6 +148,48 @@ test('customer can browse, place an order, and see only their own orders', async
   assert.equal(orders[0].items[0].quantity, 1);
   assert.equal(orders[0].payments[0].method, 'الدفع عند الاستلام');
   assert.equal(orders[0].events.at(-1).state, 'pending');
+
+  // Cash on delivery must remain assignable even if its prepaid flag was misconfigured.
+  const adminCookie = await demoLogin('admin');
+  const adminResponse = await fetch(`${baseUrl}/api/admin`, { headers: { cookie: adminCookie } });
+  assert.equal(adminResponse.status, 200);
+  const adminData = await adminResponse.json();
+  const agent = adminData.agents.find(item => item.active);
+  assert.ok(agent, 'An active delivery agent should be available');
+
+  const methodUpdate = await fetch(`${baseUrl}/api/payment-methods/${cashMethod.id}`, {
+    method: 'PATCH',
+    headers: { cookie: adminCookie, 'content-type': 'application/json' },
+    body: JSON.stringify({
+      name: cashMethod.name,
+      kind: 'cash',
+      mode: 'manual',
+      account_name: '',
+      account_number: '',
+      instructions: cashMethod.instructions || '',
+      checkout_url: '',
+      active: true,
+      requires_prepaid: true,
+      sort_order: cashMethod.sort_order || 0
+    })
+  });
+  assert.equal(methodUpdate.status, 200, await methodUpdate.text());
+
+  const readyResponse = await fetch(`${baseUrl}/api/orders/${created.id}`, {
+    method: 'PATCH',
+    headers: { cookie: adminCookie, 'content-type': 'application/json' },
+    body: JSON.stringify({ state: 'ready' })
+  });
+  assert.equal(readyResponse.status, 200, await readyResponse.text());
+
+  const assignResponse = await fetch(`${baseUrl}/api/orders/${created.id}`, {
+    method: 'PATCH',
+    headers: { cookie: adminCookie, 'content-type': 'application/json' },
+    body: JSON.stringify({ state: 'assigned', agent_id: agent.id })
+  });
+  assert.equal(assignResponse.status, 200, await assignResponse.text());
+  const assignedOrders = await (await fetch(`${baseUrl}/api/orders`, { headers: { cookie: adminCookie } })).json();
+  assert.equal(assignedOrders.find(item => item.id === created.id).state, 'assigned');
 
   const refreshedProducts = await (await fetch(`${baseUrl}/api/products`, { headers: { cookie: customerCookie } })).json();
   assert.equal(refreshedProducts.find(item => item.id === product.id).stock, originalStock - 1);

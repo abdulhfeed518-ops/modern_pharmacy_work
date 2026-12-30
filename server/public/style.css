@@ -30,3 +30,28 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Segoe UI",Tah
 .customer-tracking.cancelled strong{display:block;color:#9b3c32;margin-bottom:4px}
 .customer-tracking.cancelled p{color:#75443d}
 @media(max-width:440px){.customer-orders-intro{align-items:flex-start;flex-direction:column}.customer-orders-intro .btn{width:100%}.tracking-steps li{font-size:.68rem}.tracking-steps li>span{width:24px;height:24px}}
+
+/* Customer home: prominent service tiles and central shortcuts */
+.customer-shortcuts,.customer-main-links{margin:18px 0 24px}
+.home-section-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:0 0 12px}
+.home-section-heading h2{font-size:1.35rem;color:var(--ink);margin-top:2px}
+.home-eyebrow{font-size:.76rem;color:var(--green);font-weight:800}
+.home-hint{font-size:.8rem;color:var(--muted)}
+.customer-service-grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0}
+.customer-service-grid .service-card{min-height:112px;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto 1fr;align-items:center;gap:8px 10px;padding:14px;border:1px solid #cfe4dc;border-radius:17px;background:linear-gradient(145deg,#fff,#f2faf6);box-shadow:0 5px 16px #0b59410c}
+.customer-service-grid .service-card:hover{transform:translateY(-2px);border-color:#82bfae;box-shadow:0 8px 22px #0b594118}
+.customer-service-grid .quick-icon{width:45px;height:45px;border-radius:14px}
+.customer-service-grid .service-copy{align-self:center}
+.customer-service-grid .service-card strong{font-size:.98rem;line-height:1.35}
+.customer-service-grid .service-card small{font-size:.78rem;line-height:1.45;margin-top:4px}
+.customer-service-grid .service-card .end{grid-column:2;justify-self:end;align-self:end}
+.main-link-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.main-link-card{min-height:104px;display:flex;align-items:center;gap:11px;text-align:right;padding:15px;border:1px solid var(--line);border-radius:16px;background:#fff;color:var(--ink)}
+.main-link-card:hover{border-color:#82bfae;background:#fbfefd}
+.main-link-icon{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:13px;background:#e4f4ed;color:var(--green)}
+.main-link-card strong,.main-link-card small{display:block}
+.main-link-card strong{font-size:.98rem}
+.main-link-card small{color:var(--muted);font-size:.77rem;margin-top:3px}
+.main-link-card .end{margin-inline-start:auto;color:var(--green)}
+@media(max-width:900px){.customer-service-grid,.main-link-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:520px){.customer-shortcuts,.customer-main-links{margin:14px 0 20px}.home-section-heading h2{font-size:1.15rem}.customer-service-grid,.main-link-grid{gap:8px}.customer-service-grid .service-card{min-height:106px;padding:10px;gap:7px}.customer-service-grid .quick-icon{width:37px;height:37px}.customer-service-grid .service-card strong{font-size:.84rem}.customer-service-grid .service-card small{font-size:.7rem}.main-link-card{min-height:88px;padding:10px;gap:8px}.main-link-icon{width:36px;height:36px}.main-link-card strong{font-size:.88rem}.main-link-card small{font-size:.68rem}}
