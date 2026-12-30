@@ -285,8 +285,9 @@ function updateOrder(user,id,{state,agent_id,total}) {
     let agent=order.agent_id, price=order.total;
     if (state==='assigned') {
       if (!get("SELECT id FROM users WHERE id=? AND role='agent' AND active=1",Number(agent_id)||0)) fail(400,'اختر وكيل توصيل فعالًا.');
-      const selectedMethod=get('SELECT kind,requires_prepaid FROM payment_methods WHERE id=?',order.payment_method_id||0);
-      if (selectedMethod&&(selectedMethod.kind!=='cash'||selectedMethod.requires_prepaid)&&!get("SELECT id FROM payments WHERE order_id=? AND status='confirmed'",id)) fail(409,'يجب تأكيد استلام الدفع قبل تعيين مندوب التوصيل.');
+      const selectedMethod=get('SELECT code,kind,requires_prepaid FROM payment_methods WHERE id=?',order.payment_method_id||0);
+      const requiresPriorConfirmation=selectedMethod&&(selectedMethod.kind!=='cash'||selectedMethod.requires_prepaid&&selectedMethod.code!=='cash-on-delivery');
+      if (requiresPriorConfirmation&&!get("SELECT id FROM payments WHERE order_id=? AND status='confirmed'",id)) fail(409,'يجب اعتماد الدفع المسبق من الإدارة قبل تعيين مندوب التوصيل.');
       agent=Number(agent_id);
     }
     if (state==='ready' && order.kind==='request') {
