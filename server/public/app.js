@@ -76,7 +76,7 @@ function home(){
     <section class="customer-main-links" aria-labelledby="main-links-title">
       <div class="home-section-heading"><div><span class="home-eyebrow">كل ما تحتاجه في مكان واحد</span><h2 id="main-links-title">الخدمات الرئيسية</h2></div></div>
       <div class="main-link-grid">
-        ${button(`<span class="main-link-icon">${icon('case')}</span><span><strong>الصيدليات</strong><small>بوابة الصيدليات والتوريد</small></span><span class="end">${icon('next')}</span>`,'pharmacy-login','main-link-card')}
+        ${button(`<span class="main-link-icon">${icon('case')}</span><span><strong>الصيدليات</strong><small>دخول حساب الصيدلية</small></span><span class="end">${icon('next')}</span>`,'pharmacy-login','main-link-card')}
         ${button(`<span class="main-link-icon">${icon('clock')}</span><span><strong>الطلبات</strong><small>تابع طلباتك وحالتها</small></span><span class="end">${icon('next')}</span>`,'orders','main-link-card')}
         ${button(`<span class="main-link-icon">${icon('pill')}</span><span><strong>الأدوية</strong><small>تصفح وابحث عن الأدوية</small></span><span class="end">${icon('next')}</span>`,'catalog','main-link-card')}
         ${button(`<span class="main-link-icon">${icon('file')}</span><span><strong>الوصفات</strong><small>أرسل وصفتك للصيدلية</small></span><span class="end">${icon('next')}</span>`,'prescription','main-link-card')}
