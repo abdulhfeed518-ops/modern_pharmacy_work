@@ -202,3 +202,55 @@ test('customer can browse, place an order, and see only their own orders', async
   const anonymousOrders = await fetch(`${baseUrl}/api/orders`);
   assert.equal(anonymousOrders.status, 401, 'Order history must require a signed-in customer');
 });
+
+test('admin can confirm a submitted wallet payment and record it in accounting', async () => {
+  const adminCookie = await demoLogin('admin');
+  const customerCookie = await registerCustomer('عميل الدفع', 'payment-customer@example.test');
+  const products = await (await fetch(`${baseUrl}/api/products`, { headers: { cookie: customerCookie } })).json();
+  const product = products.find(item => item.active && item.stock > 0);
+  assert.ok(product, 'A product should be available for the payment test');
+  const methods = await (await fetch(`${baseUrl}/api/payment-methods`)).json();
+  const wallet = methods.find(method => method.kind === 'wallet' && method.active);
+  assert.ok(wallet, 'An active wallet method should be available');
+
+  const orderResponse = await fetch(`${baseUrl}/api/orders`, {
+    method: 'POST',
+    headers: { cookie: customerCookie, 'content-type': 'application/json' },
+    body: JSON.stringify({
+      kind: 'catalog',
+      name: 'عميل الدفع',
+      phone: '771000002',
+      address: 'صنعاء - عنوان اختبار الدفع',
+      payment_method_id: wallet.id,
+      items: [{ id: product.id, quantity: 1 }]
+    })
+  });
+  const orderText = await orderResponse.text();
+  assert.equal(orderResponse.status, 201, orderText);
+  const order = JSON.parse(orderText);
+
+  const submitResponse = await fetch(`${baseUrl}/api/orders/${order.id}/payments`, {
+    method: 'POST',
+    headers: { cookie: customerCookie, 'content-type': 'application/json' },
+    body: JSON.stringify({ method_id: wallet.id, reference: 'TEST-TRANSFER-2026' })
+  });
+  assert.equal(submitResponse.status, 201, await submitResponse.text());
+
+  const pendingPayments = await (await fetch(`${baseUrl}/api/payments`, { headers: { cookie: adminCookie } })).json();
+  const payment = pendingPayments.find(item => item.order_id === order.id);
+  assert.ok(payment, 'The submitted wallet payment should appear in admin review');
+  assert.equal(payment.status, 'pending');
+
+  const confirmResponse = await fetch(`${baseUrl}/api/payments/${payment.id}`, {
+    method: 'PATCH',
+    headers: { cookie: adminCookie, 'content-type': 'application/json' },
+    body: JSON.stringify({ status: 'confirmed' })
+  });
+  assert.equal(confirmResponse.status, 200, await confirmResponse.text());
+
+  const refreshedPayments = await (await fetch(`${baseUrl}/api/payments`, { headers: { cookie: adminCookie } })).json();
+  assert.equal(refreshedPayments.find(item => item.id === payment.id).status, 'confirmed');
+  const accounting = await (await fetch(`${baseUrl}/api/accounting`, { headers: { cookie: adminCookie } })).json();
+  assert.ok(accounting.entries.some(entry => entry.payment_id === payment.id && entry.type === 'income'),
+    'A confirmed payment should create an income ledger entry');
+});
