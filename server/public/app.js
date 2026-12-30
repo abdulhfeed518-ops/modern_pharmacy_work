@@ -626,6 +626,13 @@ document.addEventListener('submit',async event=>{
       $('dialog').close();
       await go('orders');notify('تم إرسال الطلب '+orderNo(result.id));return;
     }
+    if(kind==='payment-review'){
+      await api('payments/'+values.id,'PATCH',{status:values.status});
+      $('dialog').close();
+      await go('workspace');
+      notify(values.status==='confirmed'?'تم اعتماد الدفعة وتسجيلها في الحسابات.':'تم رفض الدفعة وتحديث حالتها.');
+      return;
+    }
     if(kind==='change'){
       const payload={state:values.state,agent_id:Number(values.agent_id),total:values.total===undefined?undefined:Math.round(Number(values.total)*100)};
       await api('orders/'+values.id,'PATCH',payload);
